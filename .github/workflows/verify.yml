@@ -23,3 +23,14 @@ jobs:
       - run: npm test
       - if: always() && hashFiles('.env') != ''
         run: bash scripts/functional-env.sh down
+
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sha256sum --quiet -c docs/twentysixteen-original.sha256
+      - run: bash scripts/functional-env.sh up
+      - run: bash scripts/visual-test.sh compare
+      - if: always() && hashFiles('.env') != ''
+        run: bash scripts/functional-env.sh down
