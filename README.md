@@ -32,7 +32,7 @@ The original theme keeps its copyright notices, attribution, and GPL-2.0-or-late
 
 ## Versions
 
-Image tags and platform are set in Compose. The recorded image digests were verified locally on 29 November 2026.
+Compose pins each image to the digest verified locally on 29 November 2026 and selects the `linux/amd64` platform.
 
 | Component | Version or digest |
 | --- | --- |
@@ -101,6 +101,29 @@ Check the original theme against the recorded checksums:
 ```bash
 sha256sum -c docs/twentysixteen-original.sha256
 ```
+
+### Isolated validation on port 18080
+
+From the repository root, run the following commands in Bash. They read local credentials from the ignored `.env` and use a separate Compose project with its own database and WordPress volumes.
+
+If the earlier `twentysixteen-lab-phase2` validation stack still owns port 18080, free that port with `docker compose --project-name twentysixteen-lab-phase2 stop wordpress`. This stops only the earlier validation web container and retains its volumes.
+
+```bash
+scripts/init-env.sh
+
+isolated_compose() {
+  THEME_ARM=twentysixteen-original \
+  WORDPRESS_PORT=18080 \
+  WORDPRESS_URL=http://127.0.0.1:18080 \
+    docker compose --env-file .env --project-name twentysixteen-lab-isolated "$@"
+}
+
+isolated_compose up -d --wait &&
+  isolated_compose --profile tools run --rm --entrypoint sh wpcli /fixtures/import.sh &&
+  curl --fail --silent --show-error --output /dev/null http://127.0.0.1:18080/fixture-index/
+```
+
+The isolated site runs at `http://127.0.0.1:18080`. Use `isolated_compose --profile tools down` to stop it and keep its data. Use the same function for subsequent Compose commands so they target the isolated project.
 
 ## Fixtures
 

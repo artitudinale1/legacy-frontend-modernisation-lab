@@ -7,7 +7,7 @@ name: twentysixteen-lab
 
 services:
   db:
-    image: mariadb:11.8.10
+    image: mariadb:11.8.10@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
     platform: linux/amd64
     restart: unless-stopped
     environment:
@@ -27,7 +27,7 @@ services:
       - lab
 
   wordpress:
-    image: wordpress:7.1.5-php8.3-apache
+    image: wordpress:7.1.5-php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
     platform: linux/amd64
     restart: unless-stopped
     depends_on:
@@ -59,7 +59,7 @@ services:
       - lab
 
   wpcli:
-    image: wordpress:cli-2.12.0-php8.3
+    image: wordpress:cli-2.12.0-php8.3@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029
     platform: linux/amd64
     profiles: ["tools"]
     depends_on:

@@ -4,7 +4,7 @@ Validated on 29 November 2026 using a separate Compose project, `twentysixteen-l
 
 ## Runtime and version control
 
-- Docker Engine 29.10.0 (API 1.57) and Compose v5.8.1. The three local image digests and the `linux/amd64` platform matched the values in the README. Compose selects images by tag.
+- Docker Engine 29.10.0 (API 1.57) and Compose v5.8.1. The three local image digests and the `linux/amd64` platform matched the values in the README. The Compose file now pins those verified digests.
 - MariaDB 11.8.10 and WordPress 7.1.5 (database schema 61833) ran with healthy containers. PHP reported 8.3.37. WordPress published a loopback port and MariaDB had no published host port.
 - The active theme was Twenty Sixteen 3.9 with slug `twentysixteen`. All 110 original theme files passed the recorded SHA-256 checksums, with full coverage of the theme directory. Docker reported a read-only theme mount, and the in-container `style.css` checksum matched the repository copy.
 - WordPress reported `SCRIPT_DEBUG=false`. Public jQuery, jQuery Migrate, and comment-reply requests used the minified core files.
