@@ -34,3 +34,25 @@ jobs:
       - run: bash scripts/visual-test.sh compare
       - if: always() && hashFiles('.env') != ''
         run: bash scripts/functional-env.sh down
+
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sha256sum --quiet -c docs/twentysixteen-original.sha256
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - run: npm ci
+      - run: bash scripts/functional-env.sh up
+      - run: bash scripts/accessibility-test.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: accessibility-results
+          path: test-results/accessibility/
+          if-no-files-found: ignore
+      - if: always() && hashFiles('.env') != ''
+        run: bash scripts/functional-env.sh down

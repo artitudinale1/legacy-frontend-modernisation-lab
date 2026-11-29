@@ -21,7 +21,7 @@ Credentials live in `.env`, which is gitignored. `scripts/init-env.sh` creates i
 | `fixtures/` | Local media and the importer |
 | `tests/functional/` | Chromium functional regression baseline |
 | `tests/visual/` | Chromium visual regression baseline and reference PNGs |
-| `tests/accessibility/` | Reserved for the next phase |
+| `tests/accessibility/` | Chromium and axe accessibility regression baseline |
 | `benchmarks/before/` | Reserved for the next phase |
 | `benchmarks/after/` | Reserved for the next phase |
 | `docs/source-comparison.md` | Audit checkout versus WordPress 7.1.5 and the theme zip |
@@ -192,9 +192,13 @@ Coverage, fixture limitations, and original-theme defects are recorded in the [f
 
 See the [visual baseline](docs/visual-baseline.md) for the pinned screenshot environment and reference generation and comparison commands.
 
+### Accessibility baseline
+
+See the [accessibility baseline](docs/accessibility-baseline.md) for scan commands, existing findings, and manual checks.
+
 ## Limitations
 
-- The jQuery migration, accessibility baseline, and performance baseline are outside this phase.
+- The jQuery migration and performance baseline are outside this phase.
 - The modernised arm cannot be selected until a theme is added there.
 - WordPress core in this lab is 7.1.5, not the audited 7.3-alpha checkout. jQuery Migrate is 3.4.1 here and declared as 3.6.0 in that checkout. The database schema revisions differ (`61833` versus `64486`).
 - Twenty Sixteen is not bundled with WordPress 7.1.5. It is mounted from this repository.
