@@ -19,7 +19,7 @@ Credentials live in `.env`, which is gitignored. `scripts/init-env.sh` creates i
 | `themes/twentysixteen-original/` | Audited Twenty Sixteen 3.9, mounted read-only |
 | `themes/twentysixteen-modernised/` | Reserved. No theme files yet |
 | `fixtures/` | Local media and the importer |
-| `tests/functional/` | Reserved for the next phase |
+| `tests/functional/` | Chromium functional regression baseline |
 | `tests/visual/` | Reserved for the next phase |
 | `tests/accessibility/` | Reserved for the next phase |
 | `benchmarks/before/` | Reserved for the next phase |
@@ -169,11 +169,28 @@ scripts/up.sh
 
 ## Validation
 
-See [runtime validation](docs/validation.md) for the observed versions, fixture checks, and public script requests.
+See [runtime validation](docs/validation.md) for the observed WordPress versions and fixture checks.
+
+### Functional regression baseline
+
+Run from the repository root with Node.js 24 and Docker Compose. Free port 18080 if the earlier Phase 2 or isolated validation project is using it. Stop only that project's WordPress container. The functional script uses the separate `twentysixteen-lab-functional` Compose project.
+
+```bash
+sha256sum --quiet -c docs/twentysixteen-original.sha256
+npm ci
+npx playwright install chromium
+bash scripts/functional-env.sh up
+npm test
+bash scripts/functional-env.sh down
+```
+
+On a fresh Linux machine, use `npx playwright install --with-deps chromium` to install the browser and its system dependencies. The shutdown command retains functional test volumes. The default port 8080 project is independent of these commands.
+
+Coverage, fixture limitations, and original-theme defects are recorded in the [functional baseline](docs/functional-baseline.md).
 
 ## Limitations
 
-- No jQuery migration, functional baseline, accessibility baseline, visual baseline, or performance baseline yet.
+- The jQuery migration, accessibility baseline, visual baseline, and performance baseline are outside this phase.
 - The modernised arm cannot be selected until a theme is added there.
 - WordPress core in this lab is 7.1.5, not the audited 7.3-alpha checkout. jQuery Migrate is 3.4.1 here and declared as 3.6.0 in that checkout. The database schema revisions differ (`61833` versus `64486`).
 - Twenty Sixteen is not bundled with WordPress 7.1.5. It is mounted from this repository.

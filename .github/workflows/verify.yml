@@ -1,0 +1,25 @@
+name: verify
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  functional:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original theme checksums
+        run: sha256sum --quiet -c docs/twentysixteen-original.sha256
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/functional-env.sh up
+      - run: npm test
+      - if: always() && hashFiles('.env') != ''
+        run: bash scripts/functional-env.sh down
