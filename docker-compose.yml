@@ -1,0 +1,101 @@
+# Sequential comparison stack. Both arms use this file.
+# Select the theme directory with THEME_ARM in .env, then recreate wordpress.
+# The container path stays wp-content/themes/twentysixteen, so the theme slug does not change.
+# MariaDB is only on the Compose network. It has no published host port.
+
+name: twentysixteen-lab
+
+services:
+  db:
+    image: mariadb:11.8.10@sha256:73c35e8483b56390cc98f8d6d9840244bd03c929aea7109490641b9389a18088
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${WORDPRESS_DB_NAME}
+      MARIADB_USER: ${WORDPRESS_DB_USER}
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    networks:
+      - lab
+
+  wordpress:
+    image: wordpress:7.1.5-php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WORDPRESS_PORT}:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_TABLE_PREFIX: wp_
+      WORDPRESS_DEBUG: "0"
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'SCRIPT_DEBUG', false );
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+        define( 'DISALLOW_FILE_EDIT', true );
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./themes/${THEME_ARM:-twentysixteen-original}:/var/www/html/wp-content/themes/twentysixteen:ro
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/www/html/wp-config.php && test -s /var/www/html/wp-includes/version.php"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    networks:
+      - lab
+
+  wpcli:
+    image: wordpress:cli-2.12.0-php8.3@sha256:fc50189ac8d3256891d0d964f8d80cf62189eb6262f53c7fd8bfc40debd71029
+    platform: linux/amd64
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+      wordpress:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_TABLE_PREFIX: wp_
+      WORDPRESS_DEBUG: "0"
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'SCRIPT_DEBUG', false );
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+        define( 'DISALLOW_FILE_EDIT', true );
+      WORDPRESS_URL: ${WORDPRESS_URL}
+      WORDPRESS_TITLE: ${WORDPRESS_TITLE}
+      WORDPRESS_ADMIN_USER: ${WORDPRESS_ADMIN_USER}
+      WORDPRESS_ADMIN_PASSWORD: ${WORDPRESS_ADMIN_PASSWORD}
+      WORDPRESS_ADMIN_EMAIL: ${WORDPRESS_ADMIN_EMAIL}
+    # The Apache image is Debian, where www-data is uid 33. This CLI image is Alpine,
+    # where www-data is uid 82. Run as 33 so uploads match the web server.
+    user: "33:33"
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./themes/${THEME_ARM:-twentysixteen-original}:/var/www/html/wp-content/themes/twentysixteen:ro
+      - ./fixtures:/fixtures:ro
+    networks:
+      - lab
+
+networks:
+  lab:
+
+volumes:
+  db_data:
+  wordpress_data:
