@@ -46,6 +46,7 @@ test('reply to a nested comment moves and restores the form', async ({ page }) =
 
 const jquery = '/wp-includes/js/jquery/';
 const media = '/wp-includes/js/mediaelement/';
+const modernised = process.env.THEME_ARM === 'twentysixteen-modernised';
 
 for (const [path, hasVideo] of [['/fixture-index/', false], ['/', true], ['/video-control/', true]]) {
   test(`public script requests on ${path}`, async ({ page }) => {
@@ -57,8 +58,12 @@ for (const [path, hasVideo] of [['/fixture-index/', false], ['/', true], ['/vide
       }
     });
     await page.goto(path);
-    expect(responses.get(`${jquery}jquery.min.js`)).toEqual({ version: '3.7.1', status: 200 });
-    expect(responses.get(`${jquery}jquery-migrate.min.js`)).toEqual({ version: '3.4.1', status: 200 });
+    if (modernised && !hasVideo) {
+      expect([...responses.keys()].filter((url) => url.startsWith(jquery))).toEqual([]);
+    } else {
+      expect(responses.get(`${jquery}jquery.min.js`)).toEqual({ version: '3.7.1', status: 200 });
+      expect(responses.get(`${jquery}jquery-migrate.min.js`)).toEqual({ version: '3.4.1', status: 200 });
+    }
     expect(responses.get('/wp-content/themes/twentysixteen/js/functions.js')?.status).toBe(200);
 
     if (hasVideo) {

@@ -1,0 +1,121 @@
+{
+  "arm": "twentysixteen-original",
+  "url": "http://127.0.0.1:18080/fixture-index/",
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 1,
+  "cpuThrottle": 4,
+  "network": {
+    "latency": 40,
+    "downloadThroughput": 1250000,
+    "uploadThroughput": 625000
+  },
+  "warmupNavigations": 1,
+  "cache": "disabled; fresh context each navigation",
+  "measurements": [
+    {
+      "domContentLoadedMs": 812.9000000059605,
+      "loadMs": 812.9000000059605,
+      "firstContentfulPaintMs": 620,
+      "jsEncodedBodyBytes": 37321,
+      "jsDecodedBodyBytes": 108456,
+      "jsTransferBytes": 38221,
+      "scripts": [
+        {
+          "path": "/wp-includes/js/jquery/jquery.min.js",
+          "status": 200,
+          "encodedBodyBytes": 30368,
+          "decodedBodyBytes": 87553,
+          "transferBytes": 30668
+        },
+        {
+          "path": "/wp-includes/js/jquery/jquery-migrate.min.js",
+          "status": 200,
+          "encodedBodyBytes": 4872,
+          "decodedBodyBytes": 13577,
+          "transferBytes": 5172
+        },
+        {
+          "path": "/wp-content/themes/twentysixteen/js/functions.js",
+          "status": 200,
+          "encodedBodyBytes": 2081,
+          "decodedBodyBytes": 7326,
+          "transferBytes": 2381
+        }
+      ]
+    },
+    {
+      "domContentLoadedMs": 714.9000000059605,
+      "loadMs": 715,
+      "firstContentfulPaintMs": 560,
+      "jsEncodedBodyBytes": 37321,
+      "jsDecodedBodyBytes": 108456,
+      "jsTransferBytes": 38221,
+      "scripts": [
+        {
+          "path": "/wp-includes/js/jquery/jquery.min.js",
+          "status": 200,
+          "encodedBodyBytes": 30368,
+          "decodedBodyBytes": 87553,
+          "transferBytes": 30668
+        },
+        {
+          "path": "/wp-includes/js/jquery/jquery-migrate.min.js",
+          "status": 200,
+          "encodedBodyBytes": 4872,
+          "decodedBodyBytes": 13577,
+          "transferBytes": 5172
+        },
+        {
+          "path": "/wp-content/themes/twentysixteen/js/functions.js",
+          "status": 200,
+          "encodedBodyBytes": 2081,
+          "decodedBodyBytes": 7326,
+          "transferBytes": 2381
+        }
+      ]
+    },
+    {
+      "domContentLoadedMs": 796.0999999940395,
+      "loadMs": 796.8000000119209,
+      "firstContentfulPaintMs": 624,
+      "jsEncodedBodyBytes": 37321,
+      "jsDecodedBodyBytes": 108456,
+      "jsTransferBytes": 38221,
+      "scripts": [
+        {
+          "path": "/wp-includes/js/jquery/jquery.min.js",
+          "status": 200,
+          "encodedBodyBytes": 30368,
+          "decodedBodyBytes": 87553,
+          "transferBytes": 30668
+        },
+        {
+          "path": "/wp-includes/js/jquery/jquery-migrate.min.js",
+          "status": 200,
+          "encodedBodyBytes": 4872,
+          "decodedBodyBytes": 13577,
+          "transferBytes": 5172
+        },
+        {
+          "path": "/wp-content/themes/twentysixteen/js/functions.js",
+          "status": 200,
+          "encodedBodyBytes": 2081,
+          "decodedBodyBytes": 7326,
+          "transferBytes": 2381
+        }
+      ]
+    }
+  ],
+  "medians": {
+    "domContentLoadedMs": 796.0999999940395,
+    "loadMs": 796.8000000119209,
+    "firstContentfulPaintMs": 620,
+    "jsEncodedBodyBytes": 37321,
+    "jsDecodedBodyBytes": 108456,
+    "jsTransferBytes": 38221
+  }
+}

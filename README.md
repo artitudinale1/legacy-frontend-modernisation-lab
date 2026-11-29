@@ -1,14 +1,14 @@
 # Legacy Frontend Modernisation Lab
 
-Controlled before-and-after environment for the public frontend of the official WordPress Twenty Sixteen theme. The later experiment is to remove the theme's public dependency on jQuery while keeping its design, behaviour, and accessibility.
+Controlled before-and-after environment for the public frontend of the official WordPress Twenty Sixteen theme. The modernised arm removes the public theme scripts' dependency on jQuery while preserving the original design and behaviour.
 
-The original environment has been validated with fixture version 2 in an isolated Compose project. `themes/twentysixteen-original/` is an unmodified copy, and `themes/twentysixteen-modernised/` contains only a placeholder README.
+The original environment has been validated with fixture version 2 in an isolated Compose project. `themes/twentysixteen-original/` is an unmodified copy, and `themes/twentysixteen-modernised/` contains the native JavaScript port.
 
 ## Architecture
 
 One Compose project runs MariaDB, WordPress, and a WP-CLI service. MariaDB has no published host port. WordPress is bound to `127.0.0.1` only.
 
-Both experimental arms are this same project. `THEME_ARM` selects a directory under `themes/` and mounts it at `wp-content/themes/twentysixteen`, so the theme slug, database, uploads, permalinks, and server settings stay the same. Change `THEME_ARM`, then recreate the `wordpress` service. Run one arm at a time. The modernised directory is not a theme yet, so only `twentysixteen-original` can start.
+Both experimental arms are this same project. `THEME_ARM` selects a directory under `themes/` and mounts it at `wp-content/themes/twentysixteen`, so the theme slug, database, uploads, permalinks, and server settings stay the same. Change `THEME_ARM`, then recreate the `wordpress` service. Run one arm at a time.
 
 `SCRIPT_DEBUG` is false. Public core JavaScript is the minified production files.
 
@@ -17,13 +17,13 @@ Credentials live in `.env`, which is gitignored. `scripts/init-env.sh` creates i
 | Path | Role |
 | --- | --- |
 | `themes/twentysixteen-original/` | Audited Twenty Sixteen 3.9, mounted read-only |
-| `themes/twentysixteen-modernised/` | Reserved. No theme files yet |
+| `themes/twentysixteen-modernised/` | Twenty Sixteen 3.9 with native public theme scripts |
 | `fixtures/` | Local media and the importer |
 | `tests/functional/` | Chromium functional regression baseline |
 | `tests/visual/` | Chromium visual regression baseline and reference PNGs |
 | `tests/accessibility/` | Chromium and axe accessibility regression baseline |
-| `benchmarks/before/` | Reserved for the next phase |
-| `benchmarks/after/` | Reserved for the next phase |
+| `benchmarks/before/` | Original arm browser measurements |
+| `benchmarks/after/` | Modernised arm browser measurements |
 | `docs/source-comparison.md` | Audit checkout versus WordPress 7.1.5 and the theme zip |
 | `docs/twentysixteen-original.sha256` | Checksums for the copied theme |
 | `docs/validation.md` | Runtime validation of the original environment |
@@ -50,9 +50,9 @@ Compose pins each image to the digest verified locally on 29 November 2026 and s
 | Docker Engine used for validation | 29.10.0 (API 1.57) |
 | Docker Compose used for validation | v5.8.1 |
 
-The audited develop checkout declares jQuery Migrate 3.6.0 and `wp_version` `7.3-alpha-65762-src`. This lab uses the stable 7.1.5 package instead. Theme script dependencies match the audit. See `docs/source-comparison.md`.
+The audited develop checkout declares jQuery Migrate 3.6.0 and `wp_version` `7.3-alpha-65762-src`. This lab uses the stable 7.1.5 package instead. The original theme script dependencies match the audit. See `docs/source-comparison.md`.
 
-The earlier static audit predicted a saving of about 35–37 KB gzip of public JavaScript. The WordPress 7.1.5 package files `jquery.min.js` and `jquery-migrate.min.js` are 87,553 and 13,577 bytes. A local `gzip -9` of those files is 30,342 and 4,869 bytes (35,211 combined). The estimate uses file compression. Live HTTP transfer savings remain unmeasured. The audited Migrate 3.6.0 build is absent from the source checkout.
+The earlier static audit predicted a saving of about 35–37 KB gzip of public JavaScript. The WordPress 7.1.5 package files `jquery.min.js` and `jquery-migrate.min.js` are 87,553 and 13,577 bytes. A local `gzip -9` of those files is 30,342 and 4,869 bytes (35,211 combined). The estimate uses file compression. See the measured HTTP payload below. The audited Migrate 3.6.0 build is absent from the source checkout.
 
 PHP and MariaDB patch strings reported by the running containers are in `docs/validation.md`.
 
@@ -88,13 +88,13 @@ docker compose --profile tools run --rm --entrypoint sh wpcli /fixtures/import.s
 
 The site is `http://127.0.0.1:8080`. The admin username is `labadmin`. The password is `WORDPRESS_ADMIN_PASSWORD` in `.env`.
 
-To switch arms later, set `THEME_ARM` in `.env` and recreate WordPress without deleting volumes:
+To switch arms, set `THEME_ARM` in `.env` and recreate WordPress without deleting volumes:
 
 ```bash
 docker compose up -d --force-recreate wordpress
 ```
 
-Do that only after `themes/twentysixteen-modernised/` contains a theme. The slug mounted into WordPress remains `twentysixteen`.
+The slug mounted into WordPress remains `twentysixteen`.
 
 Check the original theme against the recorded checksums:
 
@@ -196,13 +196,27 @@ See the [visual baseline](docs/visual-baseline.md) for the pinned screenshot env
 
 See the [accessibility baseline](docs/accessibility-baseline.md) for scan commands, existing findings, and manual checks.
 
+### Modernised arm and performance comparison
+
+On the isolated stack, select the modernised arm and run the existing suites against the original baselines:
+
+```bash
+THEME_ARM=twentysixteen-modernised bash scripts/functional-env.sh up
+THEME_ARM=twentysixteen-modernised npm test
+bash scripts/visual-test.sh compare
+bash scripts/accessibility-test.sh
+bash scripts/functional-env.sh down
+```
+
+The functional suite expects the original arm by default. The modernised arm omits jQuery and Migrate where the two theme scripts were their only consumers. MediaElement and the Customizer retain their dependencies. The modernised arm passed all 48 existing tests against the original baselines.
+
+The [original measurements](benchmarks/before/fixture-index.json) and [modernised measurements](benchmarks/after/fixture-index.json) record three navigations per arm to `/fixture-index/`, after one unrecorded warm-up. Both used the pinned Playwright Chromium container, mobile emulation at 390 × 844, 4× CPU slowdown and network emulation at 10 Mbps down, 5 Mbps up and 40 ms latency. Each navigation used a fresh context with the browser cache disabled. All scripts loaded normally. JavaScript payload uses Resource Timing for external JavaScript, with encoded body, decoded body and total transfer bytes recorded separately. Timings run from navigation start.
+
 ## Limitations
 
-- The jQuery migration and performance baseline are outside this phase.
-- The modernised arm cannot be selected until a theme is added there.
 - WordPress core in this lab is 7.1.5, not the audited 7.3-alpha checkout. jQuery Migrate is 3.4.1 here and declared as 3.6.0 in that checkout. The database schema revisions differ (`61833` versus `64486`).
 - Twenty Sixteen is not bundled with WordPress 7.1.5. It is mounted from this repository.
 - Authentication salts are generated into the Docker volume on first start and are not committed. Public pages do not depend on them.
-- The 35–37 KB figure is the earlier static prediction, not an HTTP measurement from this stack.
+- The measurements cover one fixture route and three cold-browser navigations per arm on one host. They do not establish production timing gains.
 - Social menu URLs point at public hosts so the theme CSS can choose icons. The fixture does not embed remote images.
 - The lab is local only. Nothing here deploys it.

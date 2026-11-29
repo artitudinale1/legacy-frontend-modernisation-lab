@@ -1,5 +1,5 @@
 # Twenty Sixteen modernised arm
 
-This directory is reserved for the later migration.
+This copy of Twenty Sixteen ports the public navigation, entry layout, and image keyboard scripts to native JavaScript. WordPress still mounts it as `twentysixteen`. The Customizer's preview script retains its original dependencies, and WordPress can still enqueue jQuery for MediaElement, core, or plugins.
 
-It is not a WordPress theme yet. Do not point `THEME_ARM` here until a theme with the Twenty Sixteen stylesheet header is added. The original theme in `themes/twentysixteen-original/` stays unmodified.
+Select this arm for the isolated test environment with `THEME_ARM=twentysixteen-modernised bash scripts/functional-env.sh up`. Run the existing test commands against that stack, setting the same `THEME_ARM` for the functional suite.
