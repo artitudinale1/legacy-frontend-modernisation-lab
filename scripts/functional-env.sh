@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 compose() {
-	THEME_ARM=twentysixteen-original WORDPRESS_PORT=18080 WORDPRESS_URL=http://127.0.0.1:18080 \
+	THEME_ARM="${THEME_ARM:-twentysixteen-original}" WORDPRESS_PORT=18080 WORDPRESS_URL=http://127.0.0.1:18080 \
 		docker compose --env-file .env --project-name twentysixteen-lab-functional "$@"
 }
 

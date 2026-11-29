@@ -5,6 +5,9 @@ on: [push, pull_request]
 permissions:
   contents: read
 
+env:
+  THEME_ARM: twentysixteen-modernised
+
 jobs:
   functional:
     runs-on: ubuntu-24.04

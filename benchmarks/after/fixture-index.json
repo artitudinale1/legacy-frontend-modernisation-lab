@@ -1,0 +1,79 @@
+{
+  "arm": "twentysixteen-modernised",
+  "url": "http://127.0.0.1:18080/fixture-index/",
+  "browser": "159.0.8154.6",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 1,
+  "cpuThrottle": 4,
+  "network": {
+    "latency": 40,
+    "downloadThroughput": 1250000,
+    "uploadThroughput": 625000
+  },
+  "warmupNavigations": 1,
+  "cache": "disabled; fresh context each navigation",
+  "measurements": [
+    {
+      "domContentLoadedMs": 561.8000000119209,
+      "loadMs": 562.5999999940395,
+      "firstContentfulPaintMs": 488,
+      "jsEncodedBodyBytes": 1903,
+      "jsDecodedBodyBytes": 6904,
+      "jsTransferBytes": 2203,
+      "scripts": [
+        {
+          "path": "/wp-content/themes/twentysixteen/js/functions.js",
+          "status": 200,
+          "encodedBodyBytes": 1903,
+          "decodedBodyBytes": 6904,
+          "transferBytes": 2203
+        }
+      ]
+    },
+    {
+      "domContentLoadedMs": 496.19999998807907,
+      "loadMs": 496.69999998807907,
+      "firstContentfulPaintMs": 380,
+      "jsEncodedBodyBytes": 1903,
+      "jsDecodedBodyBytes": 6904,
+      "jsTransferBytes": 2203,
+      "scripts": [
+        {
+          "path": "/wp-content/themes/twentysixteen/js/functions.js",
+          "status": 200,
+          "encodedBodyBytes": 1903,
+          "decodedBodyBytes": 6904,
+          "transferBytes": 2203
+        }
+      ]
+    },
+    {
+      "domContentLoadedMs": 572.9000000059605,
+      "loadMs": 573.9000000059605,
+      "firstContentfulPaintMs": 472,
+      "jsEncodedBodyBytes": 1903,
+      "jsDecodedBodyBytes": 6904,
+      "jsTransferBytes": 2203,
+      "scripts": [
+        {
+          "path": "/wp-content/themes/twentysixteen/js/functions.js",
+          "status": 200,
+          "encodedBodyBytes": 1903,
+          "decodedBodyBytes": 6904,
+          "transferBytes": 2203
+        }
+      ]
+    }
+  ],
+  "medians": {
+    "domContentLoadedMs": 561.8000000119209,
+    "loadMs": 562.5999999940395,
+    "firstContentfulPaintMs": 472,
+    "jsEncodedBodyBytes": 1903,
+    "jsDecodedBodyBytes": 6904,
+    "jsTransferBytes": 2203
+  }
+}
