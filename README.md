@@ -20,7 +20,7 @@ Credentials live in `.env`, which is gitignored. `scripts/init-env.sh` creates i
 | `themes/twentysixteen-modernised/` | Reserved. No theme files yet |
 | `fixtures/` | Local media and the importer |
 | `tests/functional/` | Chromium functional regression baseline |
-| `tests/visual/` | Reserved for the next phase |
+| `tests/visual/` | Chromium visual regression baseline and reference PNGs |
 | `tests/accessibility/` | Reserved for the next phase |
 | `benchmarks/before/` | Reserved for the next phase |
 | `benchmarks/after/` | Reserved for the next phase |
@@ -188,9 +188,13 @@ On a fresh Linux machine, use `npx playwright install --with-deps chromium` to i
 
 Coverage, fixture limitations, and original-theme defects are recorded in the [functional baseline](docs/functional-baseline.md).
 
+### Visual regression baseline
+
+See the [visual baseline](docs/visual-baseline.md) for the pinned screenshot environment and reference generation and comparison commands.
+
 ## Limitations
 
-- The jQuery migration, accessibility baseline, visual baseline, and performance baseline are outside this phase.
+- The jQuery migration, accessibility baseline, and performance baseline are outside this phase.
 - The modernised arm cannot be selected until a theme is added there.
 - WordPress core in this lab is 7.1.5, not the audited 7.3-alpha checkout. jQuery Migrate is 3.4.1 here and declared as 3.6.0 in that checkout. The database schema revisions differ (`61833` versus `64486`).
 - Twenty Sixteen is not bundled with WordPress 7.1.5. It is mounted from this repository.
